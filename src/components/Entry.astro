@@ -24,7 +24,7 @@ const Heading=detail?'h1':'h3';
  </div>
 </article>
 <script>
-document.querySelectorAll<HTMLButtonElement>('.copy').forEach(btn=>btn.onclick=async()=>{
+document.querySelectorAll<HTMLButtonElement>('.paper details .copy').forEach(btn=>btn.onclick=async()=>{
  const code=btn.parentElement!.querySelector('pre')!;
  try{await navigator.clipboard.writeText(code.textContent||'');btn.textContent='Copied'}
  catch{window.getSelection()?.selectAllChildren(code);btn.textContent='Select and copy'}
