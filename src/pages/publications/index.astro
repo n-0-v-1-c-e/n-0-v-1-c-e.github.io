@@ -1,0 +1,10 @@
+---
+import Page from '../../layouts/Page.astro';
+import Entry from '../../components/Entry.astro';
+import {papers} from '../../lib/bibliography';
+---
+<Page title="Publications">
+ <div class="lead"><h1>Publications</h1></div>
+ {papers.length===0&&<p>No publications listed yet.</p>}
+ {papers.map(paper=><Entry paper={paper}/>)}
+</Page>

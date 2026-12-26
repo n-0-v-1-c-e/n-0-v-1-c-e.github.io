@@ -1,0 +1,48 @@
+---
+import '../styles/site.css';
+import {profile as p} from '../data/profile';
+import {href} from '../lib/links';
+interface Props { title?:string; description?:string }
+const {title,description}=Astro.props;
+const fullTitle = title ? title+' · '+p.name : p.name+' — '+p.field;
+---
+<!DOCTYPE html>
+<html lang="en">
+<head>
+ <meta charset="UTF-8" />
+ <meta name="viewport" content="width=device-width, initial-scale=1" />
+ {p.preview && <meta name="robots" content="noindex,nofollow" />}
+ <title>{fullTitle}</title>
+ <meta name="description" content={description||[p.name,p.role,p.field,p.institution].filter(Boolean).join(' · ')} />
+ <meta property="og:title" content={fullTitle}/>
+ {Astro.site && <link rel="canonical" href={new URL(Astro.url.pathname,Astro.site)} />}
+ <link rel="icon" type="image/svg+xml" href={href('mark.svg')}/>
+ <script is:inline>
+ try { document.documentElement.dataset.mode=localStorage.getItem('folio-theme')||'light' } catch {}
+ </script>
+</head>
+<body id="top">
+<a class="skip" href="#main">Skip to content</a>
+<button id="theme" aria-label="Toggle dark mode" title="Toggle dark mode" type="button">
+ <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true">
+ <circle cx="12" cy="12" r="8.5"/><path d="M12 3.5a8.5 8.5 0 0 0 0 17z" fill="currentColor"/></svg>
+</button>
+<main class="wrap" id="main">
+ {title&&<nav class="subnav"><a href={href('/')}>{p.name}</a>{p.preview&&<><a href={href('/lab/')}>Lab</a><a href={href('/writing/')}>Writing</a></>}</nav>}
+ <slot />
+</main>
+<footer class="wrap flex flex-wrap items-center justify-between gap-4">
+ <span>© {new Date().getFullYear()} {p.name}{p.preview?' · Draft preview':''}</span>
+ <a href="#top">Back to top</a>
+</footer>
+<script>
+ const root=document.documentElement, btn=document.getElementById('theme')!;
+ const update=()=>btn.setAttribute('aria-pressed',String(root.dataset.mode==='dark'));
+ update();
+ btn.onclick=()=>{
+  root.dataset.mode=root.dataset.mode==='dark'?'light':'dark';
+  update();
+  try {localStorage.setItem('folio-theme',root.dataset.mode)} catch {}
+ };
+</script>
+</body></html>

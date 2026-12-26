@@ -1,0 +1,48 @@
+---
+import {papers} from '../lib/bibliography';
+import Entry from './Entry.astro';
+const list=papers;
+const curated=list.some(p=>p.selected);
+const rows=list.map((paper,i)=>({paper,highlight:curated?paper.selected===true:i<3}));
+const filterable=rows.some(row=>!row.highlight);
+---
+{list.length>0&&<section id="papers" aria-labelledby="papers-heading">
+ <div class="section-head">
+  <h2 id="papers-heading">Papers</h2>
+  {filterable&&<div class="filter" role="group" aria-label="Filter papers" hidden>
+   <button type="button" value="highlights" aria-pressed="true">Highlights</button>
+   <button type="button" value="all" aria-pressed="false">All</button>
+  </div>}
+ </div>
+ <div class="results">
+  {rows.map(({paper,highlight})=><div data-featured={String(highlight)}><Entry paper={paper}/></div>)}
+ </div>
+ <span class="sr-only" aria-live="polite" id="result-count"></span>
+</section>}
+<script>
+const filter=document.querySelector<HTMLElement>('#papers .filter');
+if(filter){
+ const buttons=filter.querySelectorAll('button');
+ const rows=document.querySelectorAll<HTMLElement>('#papers [data-featured]');
+ const select=(mode:string)=>{
+  let count=0;
+  for(const button of buttons)button.setAttribute('aria-pressed',String(button.value===mode));
+  for(const row of rows){
+   row.hidden=mode==='highlights'&&row.dataset.featured!=='true';
+   if(!row.hidden)count++;
+  }
+  document.getElementById('result-count')!.textContent=count+' papers shown';
+ };
+ buttons.forEach(button=>button.addEventListener('click',()=>select(button.value)));
+ select('highlights');
+ filter.hidden=false;
+}
+</script>
+<style>
+.section-head{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:0 0 14px}
+.filter:not([hidden]){display:inline-flex;padding:3px;border:1px solid var(--rule);border-radius:99px}
+button{padding:4px 14px;line-height:1.45;font-size:.875rem;font-weight:500;border-radius:99px}
+button:hover{background:var(--hover)}
+button[aria-pressed=true]{color:var(--page);background:var(--ink)}
+@media(pointer:coarse){button{min-height:38px}}
+</style>

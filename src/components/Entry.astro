@@ -1,0 +1,47 @@
+---
+import {href} from '../lib/links';
+import {profile} from '../data/profile';
+import type {Paper} from '../lib/bibliography';
+import PaperFigure from './PaperFigure.astro';
+interface Props {paper:Paper;detail?:boolean}
+const {paper:p,detail}=Astro.props;
+const url=href('/publications/'+p.slug+'/');
+const image=p.image && href(p.image);
+const Heading=detail?'h1':'h3';
+---
+<article class:list={['paper',{'illustrated':image,'detail':detail}]}>
+ {image&&<div class="thumb"><PaperFigure src={image} thumbnail={p.thumbnail&&!detail?href(p.thumbnail):image} alt={p.imageAlt||p.title} /></div>}
+ <div class="min-w-0">
+  <Heading>{detail||p.provisional?p.title:<a href={url}>{p.title}</a>}</Heading>
+  <p class="authors">{p.authors.map((author,i)=><>{i?', ':''}{author===profile.name?<strong>{author}</strong>:author}</>)}</p>
+  <div class="meta">
+   {(p.venue||p.year>0)&&<strong>{[p.venue,p.year].filter(Boolean).join(' ')}</strong>}
+   {p.provisional&&<span class="accepted">Accepted</span>}
+   {p.links.map(([label,link])=><a href={href(link)}>{label}</a>)}
+  </div>
+  {p.summary&&<p class="summary">{p.summary}</p>}
+  {detail&&!p.provisional&&<details class="mt-5" open><summary>BibTeX</summary><pre class="text-sm">{p.bib}</pre><button type="button" class="copy text-link">Copy citation</button></details>}
+ </div>
+</article>
+<script>
+document.querySelectorAll<HTMLButtonElement>('.copy').forEach(btn=>btn.onclick=async()=>{
+ const code=btn.parentElement!.querySelector('pre')!;
+ try{await navigator.clipboard.writeText(code.textContent||'');btn.textContent='Copied'}
+ catch{window.getSelection()?.selectAllChildren(code);btn.textContent='Select and copy'}
+ setTimeout(()=>btn.textContent='Copy citation',2200);
+});
+</script>
+<style>
+.paper{padding:24px 0;border-top:1px solid var(--rule);font-size:.9375rem;line-height:1.5}
+.illustrated{display:grid;grid-template-columns:29.25% minmax(0,1fr);gap:24px}
+.thumb{align-self:start}
+.authors{margin-top:6px;color:color-mix(in srgb,var(--ink) 82%,var(--page))}
+.meta{display:flex;align-items:baseline;flex-wrap:wrap;gap:4px 14px;margin-top:6px;font-size:.875rem}
+.accepted{color:#176747;font-weight:550}
+:global([data-mode=dark]) .accepted{color:#87dab8}
+strong{font-weight:600;color:var(--ink)}
+.summary{margin-top:10px}
+.detail{grid-template-columns:1fr;font-size:1rem}
+.detail .thumb{order:1}
+@media(max-width:620px){.illustrated{grid-template-columns:1fr;gap:15px}}
+</style>

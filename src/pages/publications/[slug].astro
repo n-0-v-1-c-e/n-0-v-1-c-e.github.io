@@ -1,0 +1,12 @@
+---
+import Page from '../../layouts/Page.astro';
+import Entry from '../../components/Entry.astro';
+import {papers} from '../../lib/bibliography';
+import {href} from '../../lib/links';
+export function getStaticPaths(){return papers.filter(paper=>!paper.provisional).map(paper=>({params:{slug:paper.slug},props:{paper}}))}
+const {paper}=Astro.props;
+---
+<Page title={paper.title} description={paper.summary}>
+ <a class="my-10 text-link" href={href('/publications/')}>All publications</a>
+ <Entry paper={paper} detail/>
+</Page>

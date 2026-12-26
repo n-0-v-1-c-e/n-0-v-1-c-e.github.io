@@ -1,0 +1,67 @@
+---
+import {profile} from '../data/profile';
+const {user,domain} = profile.email;
+---
+{user && domain.length>0 && domain.every(Boolean) && <>
+  <div class="mail" data-user={user} data-domain={domain.join(' ')} hidden>
+    <button class="pill compose" type="button">Email</button>
+    <button class="pill copy" type="button" aria-label="Copy email address" title="Copy email address">
+      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+        <rect x="8" y="8" width="13" height="13" rx="2.5"/>
+        <path d="M15.5 5V4.5A2.5 2.5 0 0 0 13 2H5a2.5 2.5 0 0 0-2.5 2.5v8A2.5 2.5 0 0 0 5 15h.5"/>
+      </svg>
+    </button>
+    <span class="feedback" role="status" aria-live="polite"></span>
+  </div>
+  <dialog aria-label="Copy email address">
+    <form method="dialog">
+      <label>Copy this email address
+        <input type="text" readonly spellcheck="false" autocomplete="off"/>
+      </label>
+      <button class="pill" type="submit">Close</button>
+    </form>
+  </dialog>
+  <noscript>{user} [at] {domain.join(' [dot] ')}</noscript>
+</>}
+<script>
+  const mail=document.querySelector<HTMLElement>('.mail');
+  if(mail){
+    const address=()=>[mail.dataset.user,mail.dataset.domain!.split(' ').join('.')].join('@');
+    const compose=mail.querySelector<HTMLButtonElement>('.compose')!;
+    const copy=mail.querySelector<HTMLButtonElement>('.copy')!;
+    const feedback=mail.querySelector<HTMLElement>('.feedback')!;
+    const dialog=mail.nextElementSibling as HTMLDialogElement;
+    const input=dialog.querySelector('input')!;
+    let reset:number;
+    compose.onclick=()=>{
+      window.location.href='mailto:'+address();
+    };
+    copy.onclick=async()=>{
+      window.clearTimeout(reset);
+      feedback.textContent='';
+      try {
+        await navigator.clipboard.writeText(address());
+        feedback.textContent='Copied!';
+        reset=window.setTimeout(()=>{ feedback.textContent=''; },1800);
+      } catch {
+        input.value=address();
+        dialog.showModal();
+        input.focus();
+        input.select();
+      }
+    };
+    input.onclick=()=>input.select();
+    dialog.onclose=()=>{input.value=''};
+    mail.hidden=false;
+  }
+</script>
+<style>
+.mail:not([hidden]){display:inline-flex;position:relative}
+.compose{border-radius:99px 0 0 99px;padding-right:12px}
+.copy{justify-content:center;border-radius:0 99px 99px 0;border-left:0;padding:0 10px 0 8px}
+.feedback:not(:empty){position:absolute;bottom:calc(100% + 6px);right:0;background:var(--ink);color:var(--page);border-radius:6px;padding:3px 9px;font-size:.8125rem;pointer-events:none}
+dialog{margin:auto;padding:20px;border-radius:12px;background:var(--page);color:var(--ink);width:min(340px,90vw)}
+dialog::backdrop{background:rgb(0 0 0/.45)}
+input{display:block;width:100%;font-size:1rem;border:1px solid var(--rule);padding:8px;border-radius:6px;margin:12px 0 18px}
+@media(pointer:coarse){.copy{min-width:44px}}
+</style>

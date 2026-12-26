@@ -1,0 +1,50 @@
+---
+interface Props { src: string; thumbnail: string; alt: string }
+const {src,thumbnail,alt}=Astro.props;
+---
+<figure class="paper-figure">
+  <a class="preview" href={src} aria-label={'Enlarge figure: '+alt} aria-haspopup="dialog">
+    <img src={thumbnail} alt={alt} loading="lazy"/>
+    <span>
+      <svg aria-hidden="true" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8">
+        <circle cx="10" cy="10" r="7"/><path d="M15 15l6 6M6 10h8M10 6v8"/>
+      </svg>
+      View figure
+    </span>
+  </a>
+  <dialog aria-label="Enlarged paper figure">
+    <div class="controls">
+      <a href={src} target="_blank" rel="noopener">Open full size</a>
+      <form method="dialog"><button type="submit">Close</button></form>
+    </div>
+    <img data-src={src} alt={alt}/>
+  </dialog>
+</figure>
+<script>
+  for (const figure of document.querySelectorAll('.paper-figure')) {
+    const link=figure.querySelector<HTMLAnchorElement>('.preview')!;
+    const dialog=figure.querySelector('dialog')!;
+    const full=dialog.querySelector('img')!;
+    link.addEventListener('click',event=>{
+      if (!dialog.showModal || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+      event.preventDefault();
+      if (!full.hasAttribute('src')) full.src=full.dataset.src!;
+      dialog.showModal();
+    });
+    dialog.addEventListener('click',event=>{
+      if (event.target===dialog) dialog.close();
+    });
+  }
+</script>
+<style>
+.preview{display:block;cursor:zoom-in;text-decoration:none}
+.preview img{width:100%;height:auto;background:white;border-radius:5px}
+.preview span{display:flex;align-items:center;justify-content:center;gap:6px;color:var(--sub);padding:8px 0;font-size:.875rem}
+.preview:hover span,.preview:focus-visible span{color:var(--ink);text-decoration:underline;text-underline-offset:3px}
+dialog{margin:auto;width:min(96vw,1600px);max-width:96vw;max-height:96dvh;border-radius:10px;background:var(--page);color:var(--ink);padding:0 12px 12px}
+dialog::backdrop{background:rgb(0 0 0 / .72)}
+dialog img{width:100%;max-height:calc(96dvh - 62px);object-fit:contain;background:white}
+.controls{display:flex;align-items:center;justify-content:space-between;font-size:.9375rem;min-height:48px;padding-inline:6px}
+button{padding:10px 5px;font-weight:600}
+button:hover{text-decoration:underline}
+</style>
